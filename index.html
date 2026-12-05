@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LensGuard AI - Task Manager</title>
+<title>Stclair Space Factory - Task Manager</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}</style>
 </head>
@@ -12,125 +12,16 @@
 <!-- HEADER -->
 <div class="bg-white p-4 flex items-center justify-between shadow-sm sticky top-0 z-10">
   <div class="flex items-center gap-2">
-    <div class="w-9 h-9 bg-violet-600 rounded-full flex items-center justify-center text-white font-bold">L</div>
-    <div><div class="font-bold leading-none">LensGuard AI</div><div class="text-xs text-gray-500">Task Manager</div></div>
+    <div class="w-9 h-9 bg-indigo-600 rounded-full flex items-center justify-center text-white font-bold">S</div>
+    <div><div class="font-bold leading-none">Stclair Space Factory</div><div class="text-xs text-gray-500">Task Manager</div></div>
   </div>
-  <div class="text-xs bg-violet-100 text-violet-700 px-2 py-1 rounded-full font-bold">AUTO v2</div>
+  <div class="text-xs bg-indigo-100 text-indigo-700 px-2 py-1 rounded-full font-bold">AUTO v2</div>
 </div>
 
 <div class="max-w-md mx-auto p-3 space-y-3">
 
 <!-- AUTO-FIND LEADS V2 -->
 <div class="bg-gray-900 p-4 rounded-2xl shadow">
-  <h3 class="text-white font-bold text-lg">🤖 Auto-Find Leads</h3>
+  <h3 class="text-white font-bold text-lg">🚀 Auto-Find Leads</h3>
   <p class="text-gray-400 text-xs mb-3">Paste your OpenAI key once. It stays only on YOUR phone.</p>
-  <input id="openaiKey" type="password" placeholder="Paste sk-proj-... key here" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-700 mb-2 text-sm">
-  <input id="leadQuery" type="text" placeholder="e.g. Find 5 estate agents in Cape Town" class="w-full p-3 rounded-lg bg-gray-800 text-white border border-gray-700 mb-2 text-sm">
-  <button onclick="autoFindLeads()" class="w-full p-3 bg-violet-600 text-white rounded-lg font-bold">✨ Auto-Find Leads</button>
-  <div id="leadResults" class="text-white text-sm mt-3 whitespace-pre-wrap leading-relaxed"></div>
-</div>
-
-<!-- STATS -->
-<div class="grid grid-cols-3 gap-2 text-center">
-  <div class="bg-white p-3 rounded-xl"><div id="statQueued" class="font-bold text-lg">0</div><div class="text-[11px] text-gray-500">QUEUED</div></div>
-  <div class="bg-white p-3 rounded-xl"><div id="statProgress" class="font-bold text-lg">0</div><div class="text-[11px] text-gray-500">IN PROGRESS</div></div>
-  <div class="bg-white p-3 rounded-xl"><div id="statDone" class="font-bold text-lg">0</div><div class="text-[11px] text-gray-500">DONE</div></div>
-</div>
-
-<!-- ADD TASK -->
-<div class="bg-white p-4 rounded-2xl shadow-sm">
-  <div class="font-bold mb-2">Add New Task</div>
-  <input id="newTitle" placeholder="What should AI do? e.g. Find 5 estate agents..." class="w-full p-3 border rounded-lg mb-2 text-sm">
-  <div class="flex gap-2 mb-2">
-    <select id="newPriority" class="flex-1 p-3 border rounded-lg text-sm"><option>Low Priority</option><option selected>Medium Priority</option><option>High Priority</option></select>
-    <input id="newDate" type="date" class="flex-1 p-3 border rounded-lg text-sm">
-  </div>
-  <button onclick="addTask()" class="w-full p-3 bg-violet-600 text-white rounded-lg font-bold">+ Add Task</button>
-</div>
-
-<!-- TABS -->
-<div class="flex bg-white p-1 rounded-full text-sm font-bold">
-  <button onclick="setFilter('all')" id="tab-all" class="flex-1 py-2 rounded-full bg-gray-900 text-white">All</button>
-  <button onclick="setFilter('active')" id="tab-active" class="flex-1 py-2 rounded-full">Active</button>
-  <button onclick="setFilter('done')" id="tab-done" class="flex-1 py-2 rounded-full">Done</button>
-</div>
-
-<!-- TASK LIST -->
-<div id="taskList" class="space-y-2"></div>
-
-</div>
-
-<script>
-let tasks = JSON.parse(localStorage.getItem('lensTasks') || '[]');
-if(tasks.length===0){
-  tasks = [
-    {id:1, title:"Find 5 estate agents to pitch LensGuard", priority:"High Priority", date:"2026-12-05", status:"active"},
-    {id:2, title:"Find 5 schools to pitch LensGuard", priority:"Medium Priority", date:"2026-12-05", status:"done"},
-  ];
-}
-let filter='all';
-
-function save(){ localStorage.setItem('lensTasks', JSON.stringify(tasks)); render(); }
-function addTask(){
-  const t=document.getElementById('newTitle').value.trim();
-  if(!t) return alert("Type a task first");
-  tasks.unshift({id:Date.now(), title:t, priority:document.getElementById('newPriority').value, date:document.getElementById('newDate').value||"2026-12-05", status:"active"});
-  document.getElementById('newTitle').value="";
-  save();
-}
-function toggleTask(id){
-  const task=tasks.find(x=>x.id===id);
-  task.status = task.status==='done' ? 'active' : 'done';
-  save();
-}
-function deleteTask(id){ tasks=tasks.filter(x=>x.id!==id); save(); }
-function setFilter(f){ filter=f; document.querySelectorAll('[id^="tab-"]').forEach(b=>{b.classList.remove('bg-gray-900','text-white')}); document.getElementById('tab-'+f).classList.add('bg-gray-900','text-white'); render(); }
-
-function render(){
-  const list=document.getElementById('taskList');
-  const done=tasks.filter(t=>t.status==='done').length;
-  const active=tasks.length-done;
-  document.getElementById('statDone').innerText=done;
-  document.getElementById('statProgress').innerText=active;
-  document.getElementById('statQueued').innerText=active;
-  let shown=tasks;
-  if(filter==='active') shown=tasks.filter(t=>t.status!=='done');
-  if(filter==='done') shown=tasks.filter(t=>t.status==='done');
-  if(shown.length===0){ list.innerHTML='<div class="bg-white p-6 rounded-2xl text-center text-gray-500 text-sm">No tasks here. Add one above.</div>'; return; }
-  list.innerHTML=shown.map(t=>`
-    <div class="bg-white p-4 rounded-2xl flex gap-3 items-start shadow-sm">
-      <button onclick="toggleTask(${t.id})" class="w-6 h-6 mt-0.5 rounded-full border-2 ${t.status==='done'?'bg-violet-600 border-violet-600 text-white':'border-gray-300'} flex items-center justify-center text-xs">${t.status==='done'?'✓':''}</button>
-      <div class="flex-1">
-        <div class="font-semibold text-sm ${t.status==='done'?'line-through text-gray-400':''}">${t.title}</div>
-        <div class="flex gap-2 mt-2">
-          <span class="text-[11px] px-2 py-0.5 rounded-full ${t.priority.includes('High')?'bg-red-100 text-red-700':t.priority.includes('Medium')?'bg-amber-100 text-amber-700':'bg-green-100 text-green-700'}">${t.priority}</span>
-          <span class="text-[11px] px-2 py-0.5 rounded-full bg-gray-100">${t.date}</span>
-          <span class="text-[11px] px-2 py-0.5 rounded-full ${t.status==='done'?'bg-green-100 text-green-700':'bg-blue-100 text-blue-700'}">${t.status==='done'?'DONE':'IN PROGRESS'}</span>
-        </div>
-      </div>
-      <button onclick="deleteTask(${t.id})" class="text-gray-400 text-lg">×</button>
-    </div>
-  `).join('');
-}
-
-function autoFindLeads(){
-  const key=document.getElementById('openaiKey').value.trim();
-  const query=document.getElementById('leadQuery').value.trim() || "Find 5 estate agents in Cape Town";
-  if(!key) return alert("Paste your OpenAI key first");
-  localStorage.setItem('openaiKey', key);
-  document.getElementById('leadResults').innerText="Searching... please wait...";
-  fetch("https://api.openai.com/v1/chat/completions", {
-    method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-    body: JSON.stringify({model:"gpt-4o-mini", messages:[{role:"user", content: query + ". Return name, area, phone if known, and why good lead. List 5."}]})
-  }).then(r=>r.json()).then(d=>{
-    if(d.error) document.getElementById('leadResults').innerText="Error: "+d.error.message;
-    else document.getElementById('leadResults').innerText=d.choices[0].message.content;
-  }).catch(e=>{ document.getElementById('leadResults').innerText="Error: "+e.message; });
-}
-const savedKey=localStorage.getItem('openaiKey');
-if(savedKey) document.getElementById('openaiKey').value=savedKey;
-render();
-</script>
-</body>
- </html>
+  <input id 
